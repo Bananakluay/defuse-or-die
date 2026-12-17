@@ -7,7 +7,7 @@ A browser-based bomb-defusal puzzle game inspired by [Keep Talking and Nobody Ex
 ## Gameplay
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Bananakluay/Defuse-or-Die-Beta/main/screenshots/gameplay.png" width="850" alt="Defuse or Die Gameplay">
+  <img src="screenshots/gameplay.png" width="850" alt="Defuse or Die Gameplay">
 </p>
 
 ## About
