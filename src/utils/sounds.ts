@@ -11,15 +11,55 @@ const sounds = {
   winner: new Audio("/winner.mp3"),
 };
 
-export const playSound = (name: keyof typeof sounds) => {
+// Shared Web Audio context for countdown beeps
+let audioContext: AudioContext | null = null;
+
+export const startAudio = async (): Promise<void> => {
+  if (!audioContext) {
+    audioContext = new AudioContext();
+  }
+
+  if (audioContext.state !== "running") {
+    await audioContext.resume();
+  }
+};
+
+export const playBeep = (): boolean => {
+  if (!audioContext || audioContext.state !== "running") {
+    return false;
+  }
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "square";
+  oscillator.frequency.value = 1000;
+
+  gain.gain.setValueAtTime(0.06, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.1);
+
+  return true;
+};
+
+export const playSound = (name: keyof typeof sounds): void => {
   const sound = sounds[name];
 
   sound.pause();
   sound.currentTime = 0;
+
+  // Reduce failure sound volume
+  sound.volume = name === "failure" ? 0.25 : 1;
+
   void sound.play().catch(console.error);
 };
 
-export const playSoundAndWait = (name: keyof typeof sounds) => {
+export const playSoundAndWait = (name: keyof typeof sounds): Promise<void> => {
   const sound = sounds[name];
 
   sound.pause();
@@ -27,6 +67,6 @@ export const playSoundAndWait = (name: keyof typeof sounds) => {
 
   return new Promise<void>((resolve) => {
     sound.onended = () => resolve();
-    sound.play().catch(() => resolve());
+    void sound.play().catch(() => resolve());
   });
 };

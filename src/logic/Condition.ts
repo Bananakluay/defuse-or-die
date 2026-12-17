@@ -10,7 +10,7 @@ export const checkTimeCondition = (
 
   // Must complete within the specified duration.
   if (timeCondition.type === "withIn") {
-    return timeLeft > startTime - timeCondition.value * 1000;
+    return timeLeft >= startTime - timeCondition.value * 1000;
   }
 
   // Check whether the displayed timer contains the specified number.

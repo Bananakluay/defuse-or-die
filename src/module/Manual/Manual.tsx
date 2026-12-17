@@ -5,7 +5,7 @@ const Manual: React.FC = () => {
   const [isManualOpen, setIsManualOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const manualPages = [
-    <>Welcome to the Defuse or Die Game Manual! This game tests your skills in defusing bombs. Be careful, each decision counts 
+    <>Welcome to the Defuse or Die Game Manual! This game tests your skills in defusing bombs. Be careful, each decision counts
     <br /><br />
     Instructions on defusing the bomb. You will see wires, buttons, and timers. Follow the correct sequence to defuse it.
     <br /><br />
@@ -15,47 +15,47 @@ const Manual: React.FC = () => {
     <br /><br />
     Good luck! Keep calm and defuse the bomb! </>,
     <><h2><strong>serial number</strong></h2>
-    1. SN.55-81-32-23 
+    1. SN.55-81-32-23
     <br />
-    2. SN.44-21-23-4A  
+    2. SN.44-21-23-4A
     <br />
-    3. SN.15-94-23-85  
-    <br /> 
-    4. SN.55-89-63-1B   
+    3. SN.15-94-23-85
     <br />
-    5. SN.00-12-59-10   
+    4. SN.55-89-63-1B
     <br />
-    6. SN.98-63-12-9C  
+    5. SN.00-12-59-10
     <br />
-    7. SN.15-00-22-43  
+    6. SN.98-63-12-9C
     <br />
-    8. SN.00-28-63-8A  
+    7. SN.15-00-22-43
     <br />
-    9. SN.15-00-00-13   
+    8. SN.00-28-63-8A
     <br />
-    10. SN.98-00-12-9B   
+    9. SN.15-00-00-13
     <br />
-    11. SN.44-21-23-85   
+    10. SN.98-00-12-9B
     <br />
-    12. SN.00-10-00-1C   
+    11. SN.44-21-23-85
     <br />
-    13. SN.98-63-23-43   
+    12. SN.00-10-00-1C
     <br />
-    14. SN.11-10-00-4A   
+    13. SN.98-63-23-43
     <br />
-    15. SN.45-67-89-00  
+    14. SN.11-10-00-4A
     <br />
-    16. SN.79-02-61-0B   
+    15. SN.45-67-89-00
     <br />
-    17. SN.15-94-32-01   
+    16. SN.79-02-61-0B
     <br />
-    18. SN.00-12-12-0C  
+    17. SN.15-94-32-01
     <br />
-    19. SN.19-48-45-45   
+    18. SN.00-12-12-0C
     <br />
-    20. SN.15-00-01-3A 
+    19. SN.19-48-45-45
     <br />
-  </>,<><strong>Code 1</strong>: 
+    20. SN.15-00-01-3A
+    <br />
+  </>,<><strong>Code 1</strong>:
 <li>Press the Big Button once.</li>
 <strong>Code 3</strong>:
 <li>Pull out com_capacitor1.</li>

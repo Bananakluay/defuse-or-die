@@ -1,45 +1,295 @@
 .manual-screen {
-    position: relative;
+    /* Make the manual an independent full-screen scroll container */
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
+
+    padding: 90px 24px 60px;
+
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    background-color: grey; /* Light background to simulate paper environment */
-  }
-  
-  .back-button {
-    position: absolute;
-    top: 20px;
-    left: 20px;
+    justify-content: flex-start;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+
+    background-color: #171717;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+.back-button {
+    position: fixed;
+    top: 22px;
+    left: 24px;
+    z-index: 1001;
+
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+
+    background: #252525;
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    color: #eee;
     text-decoration: none;
-  }
-  
-  .back-button button {
-    border: none;
-    background-color: #000;
-    color: #fff;
-    padding: 0.5rem 1rem;
-    font-size: 1rem;
-    cursor: pointer;
-    border-radius: 5px;
-  }
-  
-  .paper {
-    width: 210mm; /* A4 paper width */
-    height: 600px; /* A4 paper height */
-    background-color: #fff;
-    padding: 2rem;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    border-radius: 5px;
-    overflow: auto;
-  }
-  
-  .paper h1 {
+    font-family: monospace;
+    font-weight: bold;
+
+    transition: 0.2s;
+}
+
+.back-button:hover {
+    background: #e0a52b;
+    border-color: #e0a52b;
+    color: #171717;
+}
+
+.paper {
+    flex: 0 0 auto;
+
+    width: 100%;
+    max-width: 1050px;
+    height: auto;
+
+    margin: 0 auto;
+
+    padding: 55px 65px;
+
+    background: #eee9dc;
+    border: 1px solid #c9c0ad;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.45);
+
+    color: #242424;
+    font-family: Arial, sans-serif;
+}
+
+.manual-header {
     text-align: center;
-    margin-bottom: 1rem;
-  }
-  
-  .paper p {
-    font-size: 1.1rem;
-    line-height: 1.6;
-  }
+    padding-bottom: 30px;
+    border-bottom: 3px double #333;
+    margin-bottom: 35px;
+}
+
+.manual-header h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #222;
+}
+
+.manual-header h2 {
+    margin: 8px 0 18px;
+    font-family: monospace;
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #a33a2b;
+}
+
+.manual-header p {
+    max-width: 680px;
+    margin: 0 auto;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #555;
+}
+
+.manual-instructions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 40px;
+}
+
+.manual-section {
+    padding-bottom: 16px;
+    border-bottom: 1px solid #c9c0ad;
+    break-inside: avoid;
+}
+
+.manual-section h3 {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+
+    background: #292929;
+    color: #f2e8d3;
+    border-left: 5px solid #c18b2d;
+
+    font-family: monospace;
+    font-size: 1rem;
+    letter-spacing: 1px;
+}
+
+.manual-section ol {
+    margin: 0;
+    padding-left: 28px;
+}
+
+.manual-section li {
+    padding: 4px 0 4px 3px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #333;
+}
+
+.manual-section li::marker {
+    color: #a33a2b;
+    font-weight: bold;
+}
+
+.paper code {
+    padding: 2px 5px;
+
+    background: #dcd5c6;
+    border: 1px solid #c8bda9;
+    border-radius: 3px;
+
+    color: #8b3025;
+    font-family: monospace;
+    font-size: 0.88em;
+
+    overflow-wrap: anywhere;
+}
+
+.manual-notes {
+    margin-top: 40px;
+    padding: 22px 25px;
+
+    background: #ded7c8;
+    border: 1px solid #c4b9a5;
+    border-left: 5px solid #a33a2b;
+}
+
+.manual-notes h2 {
+    margin: 0 0 15px;
+    font-family: monospace;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.manual-notes ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.manual-notes li {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #333;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .manual-screen {
+        padding: 80px 12px 30px;
+    }
+
+    .paper {
+        padding: 30px 20px;
+    }
+
+    .manual-header h1 {
+        font-size: 2rem;
+    }
+
+    .manual-instructions {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .back-button {
+        top: 15px;
+        left: 12px;
+    }
+}
+
+/* Print */
+@media print {
+    .manual-screen {
+        position: static;
+        display: block;
+
+        width: auto;
+        height: auto;
+        min-height: 0;
+
+        overflow: visible;
+        padding: 0;
+        background: white;
+    }
+
+    .back-button {
+        display: none;
+    }
+
+    .paper {
+        max-width: none;
+        border: none;
+        box-shadow: none;
+        padding: 10mm;
+    }
+
+    .manual-instructions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .manual-section {
+        break-inside: avoid;
+    }
+}
+
+
+
+.manual-components {
+    margin-bottom: 40px;
+    padding: 24px;
+    text-align: center;
+    background: #ded7c8;
+    border: 1px solid #c4b9a5;
+}
+
+.manual-components h2 {
+    margin: 0 0 10px;
+    font-family: monospace;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #292929;
+}
+
+.manual-components p {
+    margin: 0 0 20px;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.manual-components img {
+    display: block;
+    width: 100%;
+    max-width: 750px;
+    height: auto;
+    margin: 0 auto;
+    object-fit: contain;
+    border: 1px solid #c9c0ad;
+}
+
+@media (max-width: 700px) {
+    .manual-components {
+        padding: 15px;
+    }
+}

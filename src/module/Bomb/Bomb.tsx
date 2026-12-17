@@ -24,7 +24,7 @@ import Wires from "../Wire/Wires";
 import GenCode from "../GenCode/GenCode";
 import Menu from "../Menu/menu";
 
-import { playSound } from "../../utils/sounds";
+import { playSound, playBeep, startAudio } from "../../utils/sounds";
 
 type Props = {
   onDefuse: () => void;
@@ -36,11 +36,8 @@ function Bomb({ onDefuse, onExplode }: Props) {
   // Game state
   // ----------------------------------------
 
-  // const [code, setCode] = useState(1124);
   const [code, setCode] = useState(() => generateCode());
-
   const [serialNumber] = useState<string>(generateSerialNumber());
-
   const [previousCodes, setPreviousCodes] = useState<number[]>([]);
 
   const [timeLeft, setTimeLeft] = useState(360000);
@@ -49,14 +46,48 @@ function Bomb({ onDefuse, onExplode }: Props) {
   const [failure, setFailure] = useState(0);
   const [success, setSuccess] = useState(0);
 
-  // Time when the current instruction started.
   const startTimeRef = useRef(360000);
-
-  // Prevent multiple explosions.
   const explodedRef = useRef(false);
 
   const maxSuccess = 5;
   const maxFailure = 3;
+
+  // ----------------------------------------
+  // Bomb countdown sound
+  // ----------------------------------------
+
+  const lastBeepTimeLeftRef = useRef(360000);
+
+  useEffect(() => {
+    if (timeLeft <= 0 || explodedRef.current) return;
+
+    const interval =
+      timeLeft > 30000
+        ? 1000
+        : timeLeft > 10000
+          ? 700
+          : timeLeft > 5000
+            ? 400
+            : 200;
+
+    const elapsedSinceLastBeep = lastBeepTimeLeftRef.current - timeLeft;
+
+    if (elapsedSinceLastBeep >= interval) {
+      // Only update the last beep time if audio is ready.
+      // This allows the first beep after the user enables audio.
+      if (playBeep()) {
+        lastBeepTimeLeftRef.current = timeLeft;
+      }
+    }
+  }, [timeLeft]);
+
+  // ----------------------------------------
+  // Enable audio after browser refresh
+  // ----------------------------------------
+
+  const handleEnableAudio = () => {
+    void startAudio();
+  };
 
   // ----------------------------------------
   // Bomb components
@@ -96,7 +127,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
     switch_button2: false,
   });
 
-  // Current code instructions.
   const instructions: Instruction[] = getInstructionsForCode(code);
 
   // ----------------------------------------
@@ -122,10 +152,10 @@ function Bomb({ onDefuse, onExplode }: Props) {
 
   const handleSuccess = () => {
     playSound("success");
+
     if (currentStep !== instructions.length) return;
 
     const nextSuccess = success + 1;
-
     setSuccess(nextSuccess);
 
     if (nextSuccess >= maxSuccess) {
@@ -134,13 +164,12 @@ function Bomb({ onDefuse, onExplode }: Props) {
     } else {
       generateNewCode();
     }
-
   };
 
   const handleFailure = () => {
     playSound("failure");
-    const nextFailure = failure + 1;
 
+    const nextFailure = failure + 1;
     setFailure(nextFailure);
 
     if (nextFailure >= maxFailure) {
@@ -174,7 +203,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
 
     if (!instruction) return;
 
-    // Skip instructions that do not match the serial number.
     if (
       instruction.condition?.serial &&
       !checkSerialCondition(instruction.condition.serial, serialNumber)
@@ -183,7 +211,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Skip already-used wires.
     if (
       instruction.action === "cut" &&
       instruction.wireColor &&
@@ -193,7 +220,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Skip already-used fuses.
     if (
       instruction.action === "pull" &&
       instruction.fuseName &&
@@ -203,7 +229,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Skip already-used electronic components.
     if (
       instruction.action === "pull" &&
       instruction.eCompName &&
@@ -213,7 +238,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Skip already-used batteries.
     if (
       instruction.action === "pull" &&
       instruction.batteryName &&
@@ -223,7 +247,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Skip switches already in the required state.
     const switchName = instruction.switchName;
 
     if (switchName) {
@@ -245,7 +268,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
   useEffect(() => {
     const instruction = instructions[currentStep];
 
-    // All instructions completed.
     if (!instruction) {
       if (currentStep === instructions.length) {
         handleSuccess();
@@ -254,7 +276,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Reset the starting time for the new instruction.
     startTimeRef.current = timeLeft;
 
     autoSkip();
@@ -285,7 +306,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
 
     const timeCondition = instruction.condition?.time;
 
-    // Fail when a "withIn" condition is no longer satisfied.
     if (
       timeCondition &&
       timeCondition.type === "withIn" &&
@@ -437,7 +457,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
   // Button
   // ----------------------------------------
 
-  // Called when the player releases before 500ms.
   const handleButtonPressed = () => {
     const instruction = instructions[currentStep];
 
@@ -445,7 +464,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
 
     playSound("button");
 
-    // Short press cannot complete a hold instruction.
     if (instruction.action === "hold") return;
 
     if (instruction.action !== "press") {
@@ -462,7 +480,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
     );
   };
 
-  // Called after holding for 500ms.
   const handleButtonHold = () => {
     const instruction = instructions[currentStep];
 
@@ -475,7 +492,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
     }
   };
 
-  // Called when the player releases the button.
   const handleButtonReleased = (wasHeld: boolean) => {
     const instruction = instructions[currentStep];
 
@@ -493,16 +509,13 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Check time at release, not at press start.
     const timeValid = checkTimeCondition(
       instruction.condition?.time,
       timeLeft,
       startTimeRef.current,
     );
 
-    console.log("[GAME] HOLD VALIDATION", {
-      timeValid,
-    });
+    console.log("[GAME] HOLD VALIDATION", { timeValid });
 
     validateStep(timeValid);
   };
@@ -529,7 +542,7 @@ function Bomb({ onDefuse, onExplode }: Props) {
   // ----------------------------------------
 
   return (
-    <div className="large-container">
+    <div className="large-container" onPointerDown={handleEnableAudio}>
       <Menu />
 
       <div className="big-container">
@@ -537,7 +550,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
         <div className="rectangle"></div>
 
         <div className="container">
-          {/* LEFT */}
           <div className="left">
             <div className="switch">
               <Switch
@@ -556,7 +568,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
             </div>
           </div>
 
-          {/* CENTER */}
           <div className="center">
             <div className="time-container">
               <div className="time-code-button-box">
@@ -605,7 +616,6 @@ function Bomb({ onDefuse, onExplode }: Props) {
             </div>
           </div>
 
-          {/* RIGHT */}
           <div className="right">
             <div className="wire">
               <Wires
