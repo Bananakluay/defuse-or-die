@@ -1,75 +1,36 @@
+<div align="center">
+
 # Defuse or Die 💣
 
-A browser-based bomb-defusal puzzle game inspired by [Keep Talking and Nobody Explodes](https://keeptalkinggame.com/).
+**A browser-based bomb-defusal puzzle game inspired by [Keep Talking and Nobody Explodes](https://keeptalkinggame.com/).**
 
-**Can you defuse the bomb before time runs out?**
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
-## Gameplay
+<br />
 
-<p align="center">
-  <img src="screenshots/gameplay.png" width="850" alt="Defuse or Die Gameplay">
-</p>
+<img src="screenshots/gameplay.png" alt="Defuse or Die Gameplay" width="75%" />
 
-## About
+<p><em>Can you defuse the bomb before time runs out?</em></p>
 
-Defuse or Die is a small puzzle game where players must complete bomb-defusal challenges under time pressure.
+</div>
 
-Interact with different bomb components, follow instructions, and avoid making too many mistakes. Complete all required challenges to defuse the bomb. Otherwise, it explodes!
+---
 
-This project was built as a personal project to practice React development and create an interactive browser-based game.
+## ✨ Key Features
 
-## Features
+- **Interactive Bomb Components:** Cut wires, flip switches, handle fuses, and interact with electronic modules.
+- **Countdown Timer:** Real-time countdown that adds pressure to every decision.
+- **Randomized Challenges:** Dynamically generated codes and instructions for replayability.
+- **Progress Tracking:** Visual tracking across multiple required defusal modules.
+- **Audio Feedback:** Sound effects for interactions, warnings, and win/lose events.
+- **Win & Lose Conditions:** Complete all challenges to defuse the bomb—make too many mistakes or run out of time and it explodes.
 
-- Interactive bomb components, including wires, switches, fuses, and electronic components.
-- Countdown timer that adds time pressure to each game.
-- Randomized codes and instructions for different challenges.
-- Progress tracking across multiple challenges.
-- Sound effects for game interactions and events.
-- Win and lose conditions.
+---
 
-## Built With
-
-- **React** – Building the user interface and interactive components.
-- **TypeScript** – Implementing game logic with type safety.
-- **CSS** – Styling, layout, and animations.
-- **Vite** – Development server and build tool.
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js
-- npm
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/Defuse-or-Die-Beta.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd Defuse-or-Die-Beta
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-4. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Open the local URL displayed in your terminal.
-
-## How to Play
+## 🎮 How to Play
 
 1. Start a new game.
 2. Inspect the bomb and read the instructions.
@@ -78,10 +39,27 @@ This project was built as a personal project to practice React development and c
 5. Avoid making too many mistakes.
 6. Defuse the bomb to win!
 
-## Project Status
+---
 
-This is a personal project built for learning and fun.
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+| :--- | :--- |
+| **React** | Building the user interface and interactive bomb components |
+| **TypeScript** | Implementing type-safe game logic and state handling |
+| **CSS** | Styling, layout, and animations |
+| **Vite** | Development server and build tooling |
 
 ---
 
-*Inspired by Keep Talking and Nobody Explodes. This is an independent project and is not affiliated with or endorsed by the original game's creators.*
+## 🚀 Getting Started
+
+### Prerequisites
+- **Node.js**
+- **npm**
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/YOUR_USERNAME/Defuse-or-Die-Beta.git](https://github.com/YOUR_USERNAME/Defuse-or-Die-Beta.git)
