@@ -55,11 +55,35 @@
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - **Node.js**
 - **npm**
 
 ### Installation
 
 1. Clone the repository:
+
    ```bash
-   git clone [https://github.com/YOUR_USERNAME/Defuse-or-Die-Beta.git](https://github.com/YOUR_USERNAME/Defuse-or-Die-Beta.git)
+   git clone https://github.com/Bananakluay/defuse-or-die.git
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd defuse-or-die
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open the local URL displayed in your terminal (usually `http://localhost:5173`).
+
