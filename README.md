@@ -1,66 +1,70 @@
- <div align="center">
-
 # Defuse or Die 💣
 
-**A browser-based bomb-defusal puzzle game built with React and TypeScript.**
+<div align="center">
 
-Inspired by [Keep Talking and Nobody Explodes](https://keeptalkinggame.com/).
+**A multiplayer cooperative bomb-defusal game inspired by [Keep Talking and Nobody Explodes](https://keeptalkinggame.com/).**
+
+Players work together to defuse a bomb by interacting with different components and following instructions before time runs out.
 
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-
-<br />
-
-<img src="previews/demo.gif" alt="Defuse or Die Gameplay Demo" width="80%" />
-
-*Can you defuse the bomb before time runs out?*
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 
 </div>
 
 ---
 
-## Overview
+## 🎮 Gameplay Preview
 
-Defuse or Die is a single-player browser-based puzzle game where players must solve a series of bomb-defusal challenges under a time limit.
+<div align="center">
+  <img src="previews/demo.gif" alt="Defuse or Die Gameplay Demo" width="85%" />
+</div>
 
-Players interact with different bomb components, follow specific instructions, and complete each challenge while avoiding mistakes. Every decision matters as the countdown continues.
+## 📖 About
 
-## Features
+**Defuse or Die** is a multiplayer cooperative bomb-defusal game where players must work together to defuse a bomb under time pressure.
 
-- **Interactive Bomb Components** — Cut wires, operate switches, pull fuses, and interact with electronic components.
-- **Countdown Timer** — Race against time to complete all required challenges.
-- **Code-Based Instructions** — Follow instructions associated with different bomb codes.
-- **Conditional Challenges** — Complete actions based on timer conditions and Serial Number requirements.
-- **Progress Tracking** — Track completed challenges throughout the game.
-- **Audio Feedback** — Sound effects for interactions, warnings, and game outcomes.
-- **Win and Lose Conditions** — Defuse the bomb to win or fail if time runs out or too many mistakes are made.
+Inspired by the communication-based gameplay of *Keep Talking and Nobody Explodes*, the game challenges players to understand instructions, identify bomb components, and coordinate their actions to prevent an explosion.
 
-## How to Play
+## ✨ Features
 
-1. Start a new game.
-2. Inspect the bomb and identify its components.
-3. Check the bomb code and read the corresponding instructions in the manual.
-4. Perform the required actions in the correct order.
-5. Complete all challenges before the countdown reaches zero.
-6. Avoid making too many mistakes and defuse the bomb!
+- **Multiplayer Cooperative Gameplay** – Work together with other players to defuse the bomb.
+- **Interactive Bomb Components** – Interact with different components to complete instructions.
+- **Countdown Timer** – Complete the required tasks before time runs out.
+- **Code-Based Instructions** – Follow instructions associated with different codes.
+- **Conditional Challenges** – Some instructions depend on the timer or serial number.
+- **Progress Tracking** – Track progress while completing bomb-defusal tasks.
+- **Audio Feedback** – Sound effects provide feedback during gameplay.
+- **Win and Lose Conditions** – Successfully defuse the bomb or face the consequences.
 
-## Tech Stack
+## 🕹️ How to Play
+
+1. Start a game with other players.
+2. Work together to understand the bomb instructions.
+3. Identify the required bomb components.
+4. Follow the instructions and perform the correct actions.
+5. Pay attention to conditions such as the timer and serial number.
+6. Complete the tasks before the countdown reaches zero.
+
+**Communication and careful coordination are essential.**
+
+## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| React | Building the user interface and reusable components |
-| TypeScript | Implementing type-safe game logic |
-| CSS3 | Styling, layout, and animations |
-| Vite | Development server and build tooling |
+| React | Building the user interface |
+| TypeScript | Type-safe application logic |
+| Vite | Development server and build tool |
+| CSS3 | Styling and layout |
+| HTML5 | Application structure |
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js
-- npm
+- [Node.js](https://nodejs.org/)
+- npm (included with Node.js)
 
 ### Installation
 
@@ -88,29 +92,55 @@ Players interact with different bomb components, follow specific instructions, a
    npm run dev
    ```
 
-5. Open the local URL displayed in your terminal (usually `http://localhost:5173`).
+5. Open the local URL shown in your terminal, usually:
 
-## Project Structure
+   ```text
+   http://localhost:5173
+   ```
+
+### Build for Production
+
+```bash
+npm run build
+```
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## 📁 Project Structure
 
 ```text
 defuse-or-die/
 ├── public/
+│   └── ...
 ├── previews/
 │   ├── demo.gif
 │   └── gameplay.png
 ├── src/
 │   ├── components/
+│   ├── logic/
+│   ├── module/
 │   ├── pages/
-│   └── ...
+│   └── utils/
 ├── index.html
 ├── package.json
+├── tsconfig.json
 └── vite.config.ts
 ```
+
+## 🎓 Project Background
+
+This project was developed as a university project to explore interactive game development, application logic, and cooperative gameplay.
+
+It provided practical experience with React, TypeScript, component-based development, and implementing game mechanics in a browser-based application.
 
 ---
 
 <div align="center">
 
-**Defuse the bomb. Beat the clock.**
+**Defuse the bomb. Work together. Don't let time run out. 💣**
 
 </div>
