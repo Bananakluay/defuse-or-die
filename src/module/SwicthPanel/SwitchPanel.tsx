@@ -11,10 +11,11 @@ function SwitchPanel({ switches, onSwitchToggle, switchStates }: Props)  {
   const [switch1_IsOn, setSwitch1_IsOn] = useState(false);
   const [switch2_IsOn, setSwitch2_IsOn] = useState(false);
 
+
   const ss1 = new Audio('../../public/switch.mp3')
   const ss2 =  new Audio('../../public/switch2.mp3')
   const IsOn = (name:string) => {
-    
+
     if (name === "SW1") {
       setSwitch1_IsOn(prev => !prev)
       onSwitchToggle("switch_button1")

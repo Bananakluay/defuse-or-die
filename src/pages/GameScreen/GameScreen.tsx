@@ -1,34 +1,49 @@
-import Bomb from '../../module/Bomb/Bomb'
-import './GameScreen.css'
-import { useNavigate } from 'react-router-dom'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Bomb from "../../module/Bomb/Bomb";
+import "./GameScreen.css";
+import { playSoundAndWait } from "../../utils/sounds";
 
-type Probs = {
-  onEnd: (outcome: 'win' | 'lose') => void
-}
-function GameScreen({ onEnd }: Probs) {
-  const explodeSound = new Audio('../../public/boooom.mp3')
+type Props = {
+  onEnd: (outcome: "win" | "lose") => void;
+};
 
-  
-  const navigate = useNavigate()
+function GameScreen({ onEnd }: Props) {
+  const navigate = useNavigate();
 
-  const goHome = () => {
-    explodeSound.play()
-    explodeSound.onended = () => {
-      navigate('/')  // Navigate to the home screen after the sound finishes
-    }
-  }
+  const [exploding, setExploding] = useState(false);
+  const [flash, setFlash] = useState(false);
+
+  const goHome = async () => {
+    if (exploding) return;
+
+    setExploding(true);
+
+    const soundPromise = playSoundAndWait("explode");
+
+    setTimeout(() => {
+      setFlash(true);
+    }, 3000);
+
+    await soundPromise;
+
+    onEnd("lose");
+    navigate("/");
+  };
 
   const handleDefuse = () => {
-    // alert("Nice gg refresh เองละกันทำปุ่มย้อนไม่ทัน")
-    navigate('/')  // Navigate to the home screen after defuse
-  }
-  
+    onEnd("win");
+    navigate("/");
+  };
+
   return (
     <>
-      <Bomb onDefuse={handleDefuse} onExplode={goHome}></Bomb>
+      <Bomb onDefuse={handleDefuse} onExplode={goHome} />
+
+      {flash && <div className="flash-screen" />}
     </>
-    
-  )
+  );
 }
 
-export default GameScreen
+export default GameScreen;
+

@@ -4,3 +4,22 @@
   padding: 2rem;
   text-align: center;
 }
+
+
+.flash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: white;
+  pointer-events: none;
+}
+
+@keyframes flash-out {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
