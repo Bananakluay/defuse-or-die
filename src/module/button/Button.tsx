@@ -1,83 +1,156 @@
-import './Button.css';
-import React, { useRef, useEffect } from 'react';
+import "./Button.css";
+import { useRef, useEffect } from "react";
 
 type Props = {
+  onPressStart?: () => void;
   onPress?: () => void;
   onHold?: () => void;
   onRelease?: (wasHeld: boolean) => void;
+  getTimeLeft?: () => number;
 };
 
-const PushButton: React.FC<Props> = ({
+const PushButton = ({
+  onPressStart = () => {},
   onPress = () => {},
   onHold = () => {},
   onRelease = () => {},
-}) => {
-  const isMouseDown = useRef(false);
+  getTimeLeft = () => 0,
+}: Props) => {
+  const isPointerDown = useRef(false);
   const isHolding = useRef(false);
-
   const holdTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Keep the latest callbacks.
-  const callbacks = useRef({ onPress, onHold, onRelease });
-  callbacks.current = { onPress, onHold, onRelease };
+  const callbacks = useRef({
+    onPressStart,
+    onPress,
+    onHold,
+    onRelease,
+    getTimeLeft,
+  });
 
-  const handleMouseDown = () => {
-    if (isMouseDown.current) return;
+  callbacks.current = {
+    onPressStart,
+    onPress,
+    onHold,
+    onRelease,
+    getTimeLeft,
+  };
 
-    isMouseDown.current = true;
+  const getTimerInfo = () => {
+    const timeLeft = callbacks.current.getTimeLeft();
+
+    return {
+      timeLeft,
+      seconds: Math.floor((timeLeft % 60000) / 1000),
+      lastDigit: Math.floor((timeLeft % 60000) / 1000) % 10,
+      timestamp: performance.now().toFixed(0),
+    };
+  };
+
+  const log = (event: string) => {
+    console.log(`[BUTTON] ${event}`, getTimerInfo());
+  };
+
+  const clearHoldTimeout = () => {
+    if (holdTimeout.current !== null) {
+      clearTimeout(holdTimeout.current);
+      holdTimeout.current = null;
+    }
+  };
+
+  const handlePointerDown = () => {
+    if (isPointerDown.current) return;
+
+    isPointerDown.current = true;
     isHolding.current = false;
 
-    callbacks.current.onPress();
+    log("POINTER DOWN");
+
+    console.log("[BUTTON] Calling onPressStart");
+    callbacks.current.onPressStart();
 
     holdTimeout.current = setTimeout(() => {
-      if (!isMouseDown.current) return;
+      if (!isPointerDown.current) return;
 
       isHolding.current = true;
+
+      log("HOLD TRIGGERED (500ms)");
+
+      console.log("[BUTTON] Calling onHold");
       callbacks.current.onHold();
     }, 500);
   };
 
-  const handleMouseUp = () => {
-    if (!isMouseDown.current) return;
+  const handlePointerUp = () => {
+    if (!isPointerDown.current) return;
 
-    if (holdTimeout.current) {
-      clearTimeout(holdTimeout.current);
-      holdTimeout.current = null;
-    }
+    clearHoldTimeout();
 
     const wasHeld = isHolding.current;
 
-    isMouseDown.current = false;
+    log(wasHeld ? "RELEASE AFTER HOLD" : "NORMAL PRESS RELEASE");
+
+    isPointerDown.current = false;
     isHolding.current = false;
 
+    if (!wasHeld) {
+      console.log("[BUTTON] Calling onPress");
+      callbacks.current.onPress();
+    }
+
+    console.log("[BUTTON] Calling onRelease", { wasHeld });
     callbacks.current.onRelease(wasHeld);
+
+    console.log("[BUTTON] onRelease callback completed");
   };
 
-  const handleMouseUpRef = useRef(handleMouseUp);
-  handleMouseUpRef.current = handleMouseUp;
+  const handlePointerCancel = () => {
+    if (!isPointerDown.current) return;
+
+    clearHoldTimeout();
+
+    log("POINTER CANCEL");
+
+    isPointerDown.current = false;
+    isHolding.current = false;
+  };
+
+  const handlePointerUpRef = useRef(handlePointerUp);
+  handlePointerUpRef.current = handlePointerUp;
 
   useEffect(() => {
-    const handleGlobalMouseUp = () => {
-      handleMouseUpRef.current();
+    const handleGlobalPointerUp = () => {
+      handlePointerUpRef.current();
     };
 
-    document.addEventListener('mouseup', handleGlobalMouseUp);
+    const handleGlobalPointerCancel = () => {
+      if (!isPointerDown.current) return;
+
+      clearHoldTimeout();
+      log("GLOBAL POINTER CANCEL");
+
+      isPointerDown.current = false;
+      isHolding.current = false;
+    };
+
+    document.addEventListener("pointerup", handleGlobalPointerUp);
+    document.addEventListener("pointercancel", handleGlobalPointerCancel);
 
     return () => {
-      document.removeEventListener('mouseup', handleGlobalMouseUp);
-
-      if (holdTimeout.current) {
-        clearTimeout(holdTimeout.current);
-      }
+      document.removeEventListener("pointerup", handleGlobalPointerUp);
+      document.removeEventListener("pointercancel", handleGlobalPointerCancel);
+      clearHoldTimeout();
     };
   }, []);
 
   return (
     <div className="bg-button">
       <button
+        type="button"
         className="mybutton"
-        onMouseDown={handleMouseDown}
-        onMouseUp={handleMouseUp}
+        onPointerDown={handlePointerDown}
+        onPointerCancel={handlePointerCancel}
+        onContextMenu={(event) => event.preventDefault()}
       />
     </div>
   );

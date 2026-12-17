@@ -6,6 +6,9 @@ const sounds = {
   explode: new Audio("/boooom.mp3"),
   switch1: new Audio("/switch.mp3"),
   switch2: new Audio("/switch2.mp3"),
+  success: new Audio("/success.mp3"),
+  failure: new Audio("/failure.mp3"),
+  winner: new Audio("/winner.mp3"),
 };
 
 export const playSound = (name: keyof typeof sounds) => {

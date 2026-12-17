@@ -1,0 +1,104 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap");
+
+.result-screen {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.result-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  width: 100%;
+}
+
+.result-box h1 {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: clamp(70px, 12vw, 110px);
+  font-weight: 400;
+  color: #c2d0c3;
+  margin: 0;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+.result-buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.result-buttons button {
+  width: 180px;
+  padding: 14px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #a5bba0;
+  color: #222;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.result-buttons button:hover {
+  background: #c2d0c3;
+}
+
+.result-buttons .menu-button {
+  background: #50594e;
+  color: #d4ded2;
+}
+
+.result-buttons .menu-button:hover {
+  background: #687463;
+}
+
+@media (max-width: 480px) {
+  .result-box h1 {
+    font-size: 65px;
+  }
+
+  .result-buttons {
+    gap: 10px;
+  }
+
+  .result-buttons button {
+    width: 145px;
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+}
+
+.result-box .result-buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.result-box .result-buttons button {
+  position: static;
+  display: block;
+  width: 180px;
+  margin: 0;
+  transform: none;
+}

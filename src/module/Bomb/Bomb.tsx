@@ -1,11 +1,18 @@
 import { useState, useEffect, useRef } from "react";
-import { getInstructionsForCode, Instruction } from "../../logic/Instruction";
+import {
+  getInstructionsForCode,
+  type Instruction,
+} from "../../logic/Instruction";
+
 import "./Bomb.css";
+
 import { generateCode, generateSerialNumber } from "../../utils/generate";
+
 import {
   checkSerialCondition,
   checkTimeCondition,
 } from "../../logic/Condition";
+
 import Switch from "../SwicthPanel/SwitchPanel";
 import Fuse from "../Fuse/FusePanel";
 import Button from "../button/Button";
@@ -16,6 +23,7 @@ import Timer from "../Timer/Timer";
 import Wires from "../Wire/Wires";
 import GenCode from "../GenCode/GenCode";
 import Menu from "../Menu/menu";
+
 import { playSound } from "../../utils/sounds";
 
 type Props = {
@@ -24,22 +32,35 @@ type Props = {
 };
 
 function Bomb({ onDefuse, onExplode }: Props) {
-  // const [code, setCode] = useState(25);
+  // ----------------------------------------
+  // Game state
+  // ----------------------------------------
+
+  // const [code, setCode] = useState(1124);
   const [code, setCode] = useState(() => generateCode());
 
   const [serialNumber] = useState<string>(generateSerialNumber());
+
   const [previousCodes, setPreviousCodes] = useState<number[]>([]);
+
   const [timeLeft, setTimeLeft] = useState(360000);
   const [currentStep, setCurrentStep] = useState(0);
+
   const [failure, setFailure] = useState(0);
   const [success, setSuccess] = useState(0);
-  const [startTime, setStartTime] = useState<number>(360000);
 
-  const buttonActionRef = useRef<"press" | "hold" | null>(null);
+  // Time when the current instruction started.
+  const startTimeRef = useRef(360000);
+
+  // Prevent multiple explosions.
   const explodedRef = useRef(false);
 
   const maxSuccess = 5;
   const maxFailure = 3;
+
+  // ----------------------------------------
+  // Bomb components
+  // ----------------------------------------
 
   const wires = ["red", "blue", "green", "yellow", "pink"];
   const fuses = ["fuse1", "fuse2", "fuse3", "fuse4"];
@@ -61,6 +82,10 @@ function Bomb({ onDefuse, onExplode }: Props) {
   const switches = ["switch_button1", "switch_button2"];
   const batteries = ["battery1", "battery2", "battery3"];
 
+  // ----------------------------------------
+  // Component states
+  // ----------------------------------------
+
   const [cutWires, setCutWires] = useState<string[]>([]);
   const [pulledFuses, setPulledFuses] = useState<string[]>([]);
   const [pulledEComps, setPulledEComps] = useState<string[]>([]);
@@ -71,39 +96,52 @@ function Bomb({ onDefuse, onExplode }: Props) {
     switch_button2: false,
   });
 
+  // Current code instructions.
   const instructions: Instruction[] = getInstructionsForCode(code);
+
+  // ----------------------------------------
+  // Generate a new code
+  // ----------------------------------------
 
   const generateNewCode = () => {
     let newCode: number;
 
     do {
       newCode = generateCode();
-    } while (previousCodes.includes(newCode));
+    } while (previousCodes.includes(newCode) || newCode === code);
 
-    setPreviousCodes((prev) => [...prev, newCode]);
+    setPreviousCodes((prev) => [...prev, code]);
+
     setCode(newCode);
     setCurrentStep(0);
-    buttonActionRef.current = null;
   };
 
+  // ----------------------------------------
+  // Success and failure
+  // ----------------------------------------
+
   const handleSuccess = () => {
+    playSound("success");
     if (currentStep !== instructions.length) return;
 
     const nextSuccess = success + 1;
+
     setSuccess(nextSuccess);
 
     if (nextSuccess >= maxSuccess) {
+      playSound("winner");
       onDefuse();
     } else {
       generateNewCode();
     }
+
   };
 
   const handleFailure = () => {
+    playSound("failure");
     const nextFailure = failure + 1;
 
     setFailure(nextFailure);
-    buttonActionRef.current = null;
 
     if (nextFailure >= maxFailure) {
       if (!explodedRef.current) {
@@ -115,13 +153,21 @@ function Bomb({ onDefuse, onExplode }: Props) {
     }
   };
 
-  const validateStep = (condition: boolean) => {
-    if (condition) {
+  // ----------------------------------------
+  // Validate instruction
+  // ----------------------------------------
+
+  const validateStep = (valid: boolean) => {
+    if (valid) {
       setCurrentStep((prev) => prev + 1);
     } else {
       handleFailure();
     }
   };
+
+  // ----------------------------------------
+  // Automatically skip instructions
+  // ----------------------------------------
 
   const autoSkip = () => {
     const instruction = instructions[currentStep];
@@ -177,7 +223,7 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    // Skip switches that are already in the required state.
+    // Skip switches already in the required state.
     const switchName = instruction.switchName;
 
     if (switchName) {
@@ -192,10 +238,14 @@ function Bomb({ onDefuse, onExplode }: Props) {
     }
   };
 
-  // Handle code changes and automatic skipping.
+  // ----------------------------------------
+  // Handle instruction changes
+  // ----------------------------------------
+
   useEffect(() => {
     const instruction = instructions[currentStep];
 
+    // All instructions completed.
     if (!instruction) {
       if (currentStep === instructions.length) {
         handleSuccess();
@@ -204,7 +254,9 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    setStartTime(timeLeft);
+    // Reset the starting time for the new instruction.
+    startTimeRef.current = timeLeft;
+
     autoSkip();
   }, [
     code,
@@ -216,7 +268,10 @@ function Bomb({ onDefuse, onExplode }: Props) {
     switchStates,
   ]);
 
-  // Check time conditions.
+  // ----------------------------------------
+  // Check timer conditions
+  // ----------------------------------------
+
   useEffect(() => {
     if (timeLeft <= 0 && !explodedRef.current) {
       explodedRef.current = true;
@@ -230,14 +285,19 @@ function Bomb({ onDefuse, onExplode }: Props) {
 
     const timeCondition = instruction.condition?.time;
 
+    // Fail when a "withIn" condition is no longer satisfied.
     if (
       timeCondition &&
       timeCondition.type === "withIn" &&
-      !checkTimeCondition(timeCondition, timeLeft, startTime)
+      !checkTimeCondition(timeCondition, timeLeft, startTimeRef.current)
     ) {
       handleFailure();
     }
   }, [timeLeft]);
+
+  // ----------------------------------------
+  // Wire
+  // ----------------------------------------
 
   const handleWireCut = (wireColor: string) => {
     if (cutWires.includes(wireColor)) return;
@@ -249,14 +309,22 @@ function Bomb({ onDefuse, onExplode }: Props) {
     const instruction = instructions[currentStep];
 
     const valid =
-      instruction?.action === "cut" &&
-      wireColor === instruction.wireColor;
+      instruction?.action === "cut" && wireColor === instruction.wireColor;
 
-    validateStep(
-      valid &&
-        checkTimeCondition(instruction.condition?.time, timeLeft, startTime)
-    );
+    const timeValid = instruction
+      ? checkTimeCondition(
+          instruction.condition?.time,
+          timeLeft,
+          startTimeRef.current,
+        )
+      : false;
+
+    validateStep(valid && timeValid);
   };
+
+  // ----------------------------------------
+  // Fuse
+  // ----------------------------------------
 
   const handleFusePull = (fuseName: string) => {
     if (pulledFuses.includes(fuseName)) return;
@@ -268,14 +336,22 @@ function Bomb({ onDefuse, onExplode }: Props) {
     const instruction = instructions[currentStep];
 
     const valid =
-      instruction?.action === "pull" &&
-      fuseName === instruction.fuseName;
+      instruction?.action === "pull" && fuseName === instruction.fuseName;
 
-    validateStep(
-      valid &&
-        checkTimeCondition(instruction.condition?.time, timeLeft, startTime)
-    );
+    const timeValid = instruction
+      ? checkTimeCondition(
+          instruction.condition?.time,
+          timeLeft,
+          startTimeRef.current,
+        )
+      : false;
+
+    validateStep(valid && timeValid);
   };
+
+  // ----------------------------------------
+  // Electronic components
+  // ----------------------------------------
 
   const handleECompPull = (eCompName: string) => {
     if (pulledEComps.includes(eCompName)) return;
@@ -287,14 +363,22 @@ function Bomb({ onDefuse, onExplode }: Props) {
     const instruction = instructions[currentStep];
 
     const valid =
-      instruction?.action === "pull" &&
-      eCompName === instruction.eCompName;
+      instruction?.action === "pull" && eCompName === instruction.eCompName;
 
-    validateStep(
-      valid &&
-        checkTimeCondition(instruction.condition?.time, timeLeft, startTime)
-    );
+    const timeValid = instruction
+      ? checkTimeCondition(
+          instruction.condition?.time,
+          timeLeft,
+          startTimeRef.current,
+        )
+      : false;
+
+    validateStep(valid && timeValid);
   };
+
+  // ----------------------------------------
+  // Battery
+  // ----------------------------------------
 
   const handleBatteryPull = (batteryName: string) => {
     if (pulledBatteries.includes(batteryName)) return;
@@ -306,14 +390,22 @@ function Bomb({ onDefuse, onExplode }: Props) {
     const instruction = instructions[currentStep];
 
     const valid =
-      instruction?.action === "pull" &&
-      batteryName === instruction.batteryName;
+      instruction?.action === "pull" && batteryName === instruction.batteryName;
 
-    validateStep(
-      valid &&
-        checkTimeCondition(instruction.condition?.time, timeLeft, startTime)
-    );
+    const timeValid = instruction
+      ? checkTimeCondition(
+          instruction.condition?.time,
+          timeLeft,
+          startTimeRef.current,
+        )
+      : false;
+
+    validateStep(valid && timeValid);
   };
+
+  // ----------------------------------------
+  // Switch
+  // ----------------------------------------
 
   const handleSwitchButton = (switchName: string) => {
     const instruction = instructions[currentStep];
@@ -332,42 +424,67 @@ function Bomb({ onDefuse, onExplode }: Props) {
       [switchName]: !prev[switchName],
     }));
 
-    validateStep(
-      valid &&
-        checkTimeCondition(instruction.condition?.time, timeLeft, startTime)
+    const timeValid = checkTimeCondition(
+      instruction.condition?.time,
+      timeLeft,
+      startTimeRef.current,
     );
+
+    validateStep(valid && timeValid);
   };
 
+  // ----------------------------------------
+  // Button
+  // ----------------------------------------
+
+  // Called when the player releases before 500ms.
   const handleButtonPressed = () => {
     const instruction = instructions[currentStep];
-
-    buttonActionRef.current = null;
 
     if (!instruction) return;
 
     playSound("button");
 
-    if (instruction.action === "press") {
-      buttonActionRef.current = "press";
+    // Short press cannot complete a hold instruction.
+    if (instruction.action === "hold") return;
 
-      validateStep(
-        checkTimeCondition(instruction.condition?.time, timeLeft, startTime)
-      );
-    } else if (instruction.action === "hold") {
-      buttonActionRef.current = "hold";
-      setStartTime(timeLeft);
-    } else {
+    if (instruction.action !== "press") {
+      handleFailure();
+      return;
+    }
+
+    validateStep(
+      checkTimeCondition(
+        instruction.condition?.time,
+        timeLeft,
+        startTimeRef.current,
+      ),
+    );
+  };
+
+  // Called after holding for 500ms.
+  const handleButtonHold = () => {
+    const instruction = instructions[currentStep];
+
+    if (!instruction) return;
+
+    playSound("button");
+
+    if (instruction.action !== "hold") {
       handleFailure();
     }
   };
 
+  // Called when the player releases the button.
   const handleButtonReleased = (wasHeld: boolean) => {
-    const action = buttonActionRef.current;
-    buttonActionRef.current = null;
-
-    if (action !== "hold") return;
-
     const instruction = instructions[currentStep];
+
+    console.log("[GAME] RELEASE CALLBACK", {
+      wasHeld,
+      currentStep,
+      action: instruction?.action,
+      timeLeft,
+    });
 
     if (!instruction || instruction.action !== "hold") return;
 
@@ -376,10 +493,23 @@ function Bomb({ onDefuse, onExplode }: Props) {
       return;
     }
 
-    validateStep(
-      checkTimeCondition(instruction.condition?.time, timeLeft, startTime)
+    // Check time at release, not at press start.
+    const timeValid = checkTimeCondition(
+      instruction.condition?.time,
+      timeLeft,
+      startTimeRef.current,
     );
+
+    console.log("[GAME] HOLD VALIDATION", {
+      timeValid,
+    });
+
+    validateStep(timeValid);
   };
+
+  // ----------------------------------------
+  // Number pad
+  // ----------------------------------------
 
   const handleKeyPressed = (key: string) => {
     const instruction = instructions[currentStep];
@@ -394,103 +524,108 @@ function Bomb({ onDefuse, onExplode }: Props) {
     validateStep(valid);
   };
 
+  // ----------------------------------------
+  // Render
+  // ----------------------------------------
+
   return (
-    <>
-      <div className="large-container">
-        <Menu />
+    <div className="large-container">
+      <Menu />
 
-        <div className="big-container">
-          <div className="rectangle"></div>
-          <div className="rectangle"></div>
+      <div className="big-container">
+        <div className="rectangle"></div>
+        <div className="rectangle"></div>
 
-          <div className="container">
-            <div className="left">
-              <div className="switch">
-                <Switch
-                  switches={switches}
-                  switchStates={switchStates}
-                  onSwitchToggle={handleSwitchButton}
-                />
-              </div>
-
-              <div className="fuse">
-                <Fuse
-                  fuses={fuses}
-                  pulledFuses={pulledFuses}
-                  onFusePull={handleFusePull}
-                />
-              </div>
+        <div className="container">
+          {/* LEFT */}
+          <div className="left">
+            <div className="switch">
+              <Switch
+                switches={switches}
+                switchStates={switchStates}
+                onSwitchToggle={handleSwitchButton}
+              />
             </div>
 
-            <div className="center">
-              <div className="time-container">
-                <div className="time-code-button-box">
-                  <div className="box time">
-                    <Timer
-                      missCount={failure}
-                      successCount={success}
-                      timeLeft={timeLeft}
-                      setTimeLeft={setTimeLeft}
-                    />
-                  </div>
+            <div className="fuse">
+              <Fuse
+                fuses={fuses}
+                pulledFuses={pulledFuses}
+                onFusePull={handleFusePull}
+              />
+            </div>
+          </div>
 
-                  <div className="code-button-box">
-                    <div className="box code">
-                      <GenCode Code_num={code} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="box button">
-                  <Button
-                    onPress={handleButtonPressed}
-                    onRelease={handleButtonReleased}
+          {/* CENTER */}
+          <div className="center">
+            <div className="time-container">
+              <div className="time-code-button-box">
+                <div className="box time">
+                  <Timer
+                    missCount={failure}
+                    successCount={success}
+                    timeLeft={timeLeft}
+                    setTimeLeft={setTimeLeft}
                   />
                 </div>
+
+                <div className="code-button-box">
+                  <div className="box code">
+                    <GenCode Code_num={code} />
+                  </div>
+                </div>
               </div>
 
-              <div className="middle">
-                <div className="circuitmain">
-                  <div className="box circuit">
-                    <ElectronicPanel
-                      eComps={eComps}
-                      pulledEComps={pulledEComps}
-                      onECompPull={handleECompPull}
-                    />
-                  </div>
-
-                  <div className="box serialnumber">
-                    SN.{serialNumber}
-                  </div>
-                </div>
-
-                <div className="box numpad">
-                  <NumPad onKeyPress={handleKeyPressed} />
-                </div>
+              <div className="box button">
+                <Button
+                  onPress={handleButtonPressed}
+                  onHold={handleButtonHold}
+                  onRelease={handleButtonReleased}
+                  getTimeLeft={() => timeLeft}
+                />
               </div>
             </div>
 
-            <div className="right">
-              <div className="wire">
-                <Wires
-                  wires={wires}
-                  cutWires={cutWires}
-                  onWireCut={handleWireCut}
-                />
+            <div className="middle">
+              <div className="circuitmain">
+                <div className="box circuit">
+                  <ElectronicPanel
+                    eComps={eComps}
+                    pulledEComps={pulledEComps}
+                    onECompPull={handleECompPull}
+                  />
+                </div>
+
+                <div className="box serialnumber">SN.{serialNumber}</div>
               </div>
 
-              <div className="battery">
-                <Battery
-                  batteries={batteries}
-                  pulledBatteries={pulledBatteries}
-                  onBatteryPull={handleBatteryPull}
-                />
+              <div className="box numpad">
+                <NumPad onKeyPress={handleKeyPressed} />
               </div>
+            </div>
+          </div>
+
+          {/* RIGHT */}
+          <div className="right">
+            <div className="wire">
+              <Wires
+                wires={wires}
+                cutWires={cutWires}
+                onWireCut={handleWireCut}
+              />
+            </div>
+
+            <div className="battery">
+              <Battery
+                batteries={batteries}
+                pulledBatteries={pulledBatteries}
+                onBatteryPull={handleBatteryPull}
+              />
             </div>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
