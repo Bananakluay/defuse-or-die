@@ -2,9 +2,9 @@
 
 <div align="center">
 
-**A multiplayer cooperative bomb-defusal game inspired by [Keep Talking and Nobody Explodes](https://keeptalkinggame.com/).**
+**A two-player cooperative bomb-defusal game inspired by [Keep Talking and Nobody Explodes](https://keeptalkinggame.com/).**
 
-Players work together to defuse a bomb by interacting with different components and following instructions before time runs out.
+One player defuses the bomb by interacting with different components, while the other reads the manual and communicates instructions before time runs out.
 
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
@@ -23,13 +23,18 @@ Players work together to defuse a bomb by interacting with different components 
 
 ## 📖 About
 
-**Defuse or Die** is a multiplayer cooperative bomb-defusal game where players must work together to defuse a bomb under time pressure.
+**Defuse or Die** is a two-player cooperative bomb-defusal game where players must work together to defuse a bomb under time pressure.
 
-Inspired by the communication-based gameplay of *Keep Talking and Nobody Explodes*, the game challenges players to understand instructions, identify bomb components, and coordinate their actions to prevent an explosion.
+Inspired by the communication-based gameplay of *Keep Talking and Nobody Explodes*, the game assigns two different roles:
+
+- **Defuser** – Interacts with the bomb and solves its modules.
+- **Manual Reader** – Reads the manual and communicates the correct instructions to the Defuser.
+
+Players must communicate effectively, identify bomb components, and coordinate their actions to prevent an explosion.
 
 ## ✨ Features
 
-- **Multiplayer Cooperative Gameplay** – Work together with other players to defuse the bomb.
+- **Two-Player Cooperative Gameplay** – Two players work together, each taking on a different role.
 - **Interactive Bomb Components** – Interact with different components to complete instructions.
 - **Countdown Timer** – Complete the required tasks before time runs out.
 - **Code-Based Instructions** – Follow instructions associated with different codes.
@@ -40,12 +45,13 @@ Inspired by the communication-based gameplay of *Keep Talking and Nobody Explode
 
 ## 🕹️ How to Play
 
-1. Start a game with other players.
-2. Work together to understand the bomb instructions.
-3. Identify the required bomb components.
-4. Follow the instructions and perform the correct actions.
-5. Pay attention to conditions such as the timer and serial number.
-6. Complete the tasks before the countdown reaches zero.
+1. Start a game with another player.
+2. Assign the roles: Defuser and Manual Reader.
+3. The Defuser examines the bomb while the Manual Reader reads the instructions.
+4. Identify the required bomb components.
+5. Communicate the instructions and perform the correct actions.
+6. Pay attention to conditions such as the timer and serial number.
+7. Complete the tasks before the countdown reaches zero.
 
 **Communication and careful coordination are essential.**
 
